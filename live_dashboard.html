@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Ultimate - Live Dashboard</title>
+    <style>
+        :root {
+            --bg: #0a0a1a;
+            --card: #1a1a2e;
+            --hover: #16213e;
+            --green: #00ff88;
+            --blue: #00ccff;
+            --purple: #9945ff;
+            --orange: #ffaa00;
+            --red: #ff4444;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', monospace;
+            background: var(--bg);
+            color: #fff;
+            min-height: 100vh;
+        }
+        .sidebar {
+            position: fixed;
+            left: 0; top: 0;
+            width: 250px;
+            height: 100vh;
+            background: var(--card);
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 24px;
+            color: var(--green);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #aaa;
+        }
+        .nav-item:hover { background: var(--hover); color: #fff; }
+        .nav-item.active { background: var(--green); color: #000; font-weight: bold; }
+        .nav-icon { margin-right: 10px; }
+        .main {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        .header {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,255,136,0.1);
+            padding: 10px 15px;
+            border-radius: 20px;
+            color: var(--green);
+        }
+        .pulse {
+            width: 10px; height: 10px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%,100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--green);
+        }
+        .stat-label { font-size: 11px; color: #888; margin-top: 5px; }
+        .panel {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .panel h2 { margin-bottom: 15px; font-size: 16px; color: var(--blue); }
+        .system-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+        }
+        .system-card {
+            background: var(--hover);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .system-icon { font-size: 24px; }
+        .system-name { font-size: 11px; margin-top: 5px; color: #aaa; }
+        .system-status { font-size: 10px; margin-top: 3px; }
+        .online { color: var(--green); }
+        .offline { color: var(--red); }
+        .output {
+            background: #000;
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 11px;
+            color: var(--green);
+            white-space: pre-wrap;
+        }
+        button {
+            background: var(--green);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+        }
+        button:hover { background: var(--blue); }
+        .hidden { display: none; }
+        @media(max-width:768px) {
+            .sidebar { width: 60px; padding: 10px; }
+            .nav-text { display: none; }
+            .main { margin-left: 60px; }
+            .logo { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🌐 NEXUS</div>
+        <div class="nav-item active" onclick="showPage('dashboard', this)">
+            <span class="nav-icon">📊</span><span class="nav-text">Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="showPage('blockchain', this)">
+            <span class="nav-icon">⛓️</span><span class="nav-text">Blockchain</span>
+        </div>
+        <div class="nav-item" onclick="showPage('defi', this)">
+            <span class="nav-icon">💰</span><span class="nav-text">DeFi</span>
+        </div>
+        <div class="nav-item" onclick="showPage('governance', this)">
+            <span class="nav-icon">🏛️</span><span class="nav-text">Governance</span>
+        </div>
+        <div class="nav-item" onclick="showPage('marketplace', this)">
+            <span class="nav-icon">🏪</span><span class="nav-text">Marketplace</span>
+        </div>
+        <div class="nav-item" onclick="showPage('security', this)">
+            <span class="nav-icon">🛡️</span><span class="nav-text">Security</span>
+        </div>
+        <div class="nav-item" onclick="showPage('api', this)">
+            <span class="nav-icon">🔌</span><span class="nav-text">API Test</span>
+        </div>
+    </div>
+    
+    <div class="main">
+        <div class="header">
+            <h1 id="pageTitle">📊 Dashboard</h1>
+            <div class="status-badge">
+                <span class="pulse"></span> Live
+            </div>
+        </div>
+        
+        <!-- Dashboard Page -->
+        <div id="dashboard">
+            <div class="stats-grid" id="mainStats"></div>
+            <div class="panel">
+                <h2>🔄 All Systems Status</h2>
+                <div class="system-grid" id="systemsGrid"></div>
+            </div>
+            <div class="panel">
+                <h2>📊 Raw Data</h2>
+                <button onclick="loadData('/api/status')">Refresh</button>
+                <div class="output" id="output">Loading...</div>
+            </div>
+        </div>
+        
+        <!-- Other pages -->
+        <div id="blockchain" class="hidden">
+            <div class="panel">
+                <h2>⛓️ Blockchain</h2>
+                <button onclick="loadData('/api/mining')">View Chain</button>
+                <button onclick="mineBlock()">Mine Block</button>
+                <div class="output" id="blockchainOutput">Click to view</div>
+            </div>
+        </div>
+        
+        <div id="defi" class="hidden">
+            <div class="panel">
+                <h2>💰 DeFi Systems</h2>
+                <button onclick="loadData('/api/status')">View DeFi Status</button>
+                <div class="output" id="defiOutput">Click to view</div>
+            </div>
+        </div>
+        
+        <div id="governance" class="hidden">
+            <div class="panel">
+                <h2>🏛️ DAO Governance</h2>
+                <button onclick="loadData('/api/dao')">View DAO</button>
+                <div class="output" id="daoOutput">Click to view</div>
+            </div>
+        </div>
+        
+        <div id="marketplace" class="hidden">
+            <div class="panel">
+                <h2>🏪 Marketplace</h2>
+                <button onclick="loadData('/api/marketplace')">View Listings</button>
+                <div class="output" id="marketOutput">Click to view</div>
+            </div>
+        </div>
+        
+        <div id="security" class="hidden">
+            <div class="panel">
+                <h2>🛡️ Phantom Shield</h2>
+                <button onclick="loadData('/api/shield')">View Shield Status</button>
+                <div class="output" id="shieldOutput">Click to view</div>
+            </div>
+        </div>
+        
+        <div id="api" class="hidden">
+            <div class="panel">
+                <h2>🔌 API Test Console</h2>
+                <button onclick="testAPI('GET', '/api/status')">GET Status</button>
+                <button onclick="testAPI('POST', '/api/mine')">POST Mine</button>
+                <button onclick="testAPI('POST', '/api/join')">POST Join DAO</button>
+                <div class="output" id="apiOutput">Select an endpoint</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API = window.location.origin;
+        
+        function showPage(page, el) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+            
+            ['dashboard','blockchain','defi','governance','marketplace','security','api'].forEach(p => {
+                document.getElementById(p).classList.add('hidden');
+            });
+            document.getElementById(page).classList.remove('hidden');
+            
+            const titles = {
+                'dashboard':'📊 Dashboard',
+                'blockchain':'⛓️ Blockchain',
+                'defi':'💰 DeFi',
+                'governance':'🏛️ Governance',
+                'marketplace':'🏪 Marketplace',
+                'security':'🛡️ Security',
+                'api':'🔌 API Test'
+            };
+            document.getElementById('pageTitle').textContent = titles[page];
+            
+            if(page === 'dashboard') loadDashboard();
+        }
+        
+        async function loadData(path) {
+            try {
+                const r = await fetch(path);
+                const data = await r.json();
+                document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+                return data;
+            } catch(e) {
+                document.getElementById('output').textContent = 'Error: ' + e.message;
+            }
+        }
+        
+        async function loadDashboard() {
+            try {
+                const r = await fetch('/api/status');
+                const data = await r.json();
+                
+                // Stats
+                const stats = [
+                    {label:'Version', value:data.version},
+                    {label:'Anonymous ID', value:data.anonymous ? data.anonymous.slice(0,15)+'...' : 'N/A'},
+                    {label:'Blocks', value:data.mining ? data.mining.total_blocks : 0},
+                    {label:'DAO Members', value:data.dao ? data.dao.members : 0},
+                    {label:'Messages', value:data.messaging ? data.messaging.total_messages : 0},
+                    {label:'Liquidity', value:data.liquidity ? '$'+(data.liquidity.total_liquidity/1000000).toFixed(1)+'M' : '$0'},
+                    {label:'Farming Pools', value:data.farming ? data.farming.pools : 0},
+                    {label:'Marketplace Orders', value:data.marketplace ? data.marketplace.total_orders : 0},
+                ];
+                
+                document.getElementById('mainStats').innerHTML = stats.map(s => `
+                    <div class="stat-card">
+                        <div class="stat-value">${s.value}</div>
+                        <div class="stat-label">${s.label}</div>
+                    </div>
+                `).join('');
+                
+                // Systems
+                const systems = [
+                    {icon:'🛡️', name:'Shield', status:data.shield?.shield === 'ACTIVE'},
+                    {icon:'🕸️', name:'Mesh', status:data.mesh?.quantum_ready},
+                    {icon:'💬', name:'Messaging', status:data.messaging !== undefined},
+                    {icon:'🏛️', name:'DAO', status:data.dao !== undefined},
+                    {icon:'⛏️', name:'Mining', status:data.mining !== undefined},
+                    {icon:'💰', name:'Tokens', status:data.tokens !== undefined},
+                    {icon:'🎨', name:'NFT', status:data.nft !== undefined},
+                    {icon:'📁', name:'Storage', status:data.storage !== undefined},
+                    {icon:'📜', name:'Contracts', status:data.contracts !== undefined},
+                    {icon:'🌾', name:'Farming', status:data.farming !== undefined},
+                    {icon:'💧', name:'Liquidity', status:data.liquidity !== undefined},
+                    {icon:'🌉', name:'Bridge', status:data.bridge !== undefined},
+                    {icon:'⭐', name:'Reputation', status:data.reputation !== undefined},
+                    {icon:'🔒', name:'Escrow', status:data.escrow !== undefined},
+                    {icon:'🔐', name:'MultiSig', status:data.multisig !== undefined},
+                    {icon:'🔮', name:'Oracle', status:data.oracle !== undefined},
+                    {icon:'🛡️', name:'Insurance', status:data.insurance !== undefined},
+                    {icon:'🎯', name:'Prediction', status:data.prediction !== undefined},
+                    {icon:'🏪', name:'Marketplace', status:data.marketplace !== undefined},
+                ];
+                
+                document.getElementById('systemsGrid').innerHTML = systems.map(s => `
+                    <div class="system-card">
+                        <div class="system-icon">${s.icon}</div>
+                        <div class="system-name">${s.name}</div>
+                        <div class="system-status ${s.status ? 'online' : 'offline'}">${s.status ? '✅' : '❌'}</div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+            } catch(e) {
+                document.getElementById('output').textContent = 'Error: ' + e.message;
+            }
+        }
+        
+        async function mineBlock() {
+            const r = await fetch('/api/mine', {method:'POST', body: JSON.stringify({data:'dashboard block', miner:'anonymous'})});
+            const data = await r.json();
+            document.getElementById('blockchainOutput').textContent = JSON.stringify(data, null, 2);
+        }
+        
+        async function testAPI(method, path) {
+            const options = {method};
+            if(method === 'POST') {
+                options.body = JSON.stringify({data:'test', miner:'anon', address:'test_user', tokens:100});
+            }
+            const r = await fetch(path, options);
+            const data = await r.json();
+            document.getElementById('apiOutput').textContent = JSON.stringify(data, null, 2);
+        }
+        
+        // Auto-load dashboard
+        loadDashboard();
+        setInterval(() => {
+            if(!document.getElementById('dashboard').classList.contains('hidden')) {
+                loadDashboard();
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
